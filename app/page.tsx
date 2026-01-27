@@ -2,30 +2,51 @@
 import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-// 1. Define the shape of our data
 interface ReliefData {
   location: string;
   item: string;
   total_quantity_needed: number;
-  critical_alert_count?: number; // Optional because not all rows might have it
+  critical_alert_count?: number;
 }
 
 export default function Home() {
-  // 2. Tell useState that this is an array of ReliefData
   const [data, setData] = useState<ReliefData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null); // New Error State
 
   useEffect(() => {
     fetch('/api/data')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error(`Server Error: ${res.status}`);
+        return res.json();
+      })
       .then(fetchedData => {
-        setData(fetchedData);
+        // Safety Check: Is it actually an array?
+        if (Array.isArray(fetchedData)) {
+          setData(fetchedData);
+        } else {
+          console.error("Data format error:", fetchedData);
+          throw new Error("Received invalid data from server.");
+        }
         setLoading(false);
       })
-      .catch(err => console.error(err));
+      .catch(err => {
+        console.error("Fetch failed:", err);
+        setError(err.message);
+        setLoading(false);
+      });
   }, []);
 
   if (loading) return <div className="p-10 text-xl font-bold">Loading Relief Data...</div>;
+  
+  // Show error on screen if it happens
+  if (error) return (
+    <div className="p-10 text-red-600">
+      <h2 className="text-2xl font-bold">⚠️ Connection Error</h2>
+      <p className="mt-2">Could not fetch data from Databricks.</p>
+      <p className="text-sm mt-2 text-slate-500">Debug: {error}</p>
+    </div>
+  );
 
   return (
     <main className="min-h-screen bg-slate-50 p-8">
