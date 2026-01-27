@@ -11,7 +11,7 @@ This project implements a **Medallion Architecture** using **Databricks**, **Del
 
 ```mermaid
 graph LR
-    A[Unstructured Chaos\n(SMS/WhatsApp/Logs)] -->|Ingestion| B[(Bronze Layer\nRaw Data Lake)]
-    B -->|Spark Streaming + GPT-OSS-120B| C[(Silver Layer\nRefined Delta Tables)]
-    C -->|Aggregation Logic| D[(Gold Layer\nBusiness Aggregates)]
-    D -->|API via Next.js| E[Real-Time Dashboard\n(Vercel)]
+    A["Unstructured Chaos<br>(SMS/WhatsApp/Logs)"] -->|Ingestion| B[("Bronze Layer<br>Raw Data Lake")]
+    B -->|"Spark Streaming + GPT-OSS-120B"| C[("Silver Layer<br>Refined Delta Tables")]
+    C -->|"Aggregation Logic"| D[("Gold Layer<br>Business Aggregates")]
+    D -->|"API via Next.js"| E["Real-Time Dashboard<br>(Vercel)"]
