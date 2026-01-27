@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ReliefMesh 🇮🇳
+### *AI-Driven Disaster Logistics Platform (Lakehouse Architecture)*
 
-## Getting Started
+**ReliefMesh** is an end-to-end data engineering platform designed to resolve the "Last Mile" logistics gap in humanitarian crises. It ingests high-velocity, unstructured communications (SMS, WhatsApp, Hinglish text) and uses **GenAI Agents (GPT-OSS-120B)** to instantly standardize them into actionable insights for relief commanders.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🏗️ Architecture
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+This project implements a **Medallion Architecture** using **Databricks**, **Delta Lake**, and **OpenAI's GPT-OSS-120B**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🔹 **Pipeline Layers**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+    Bronze Layer: Raw ingestion of chaotic, unstructured messages (e.g., "Bhai need 500 packets water").
+    Silver Layer (The Brain): Uses GPT-OSS-120B as a Spark UDF to parse entities, standardize "Hinglish" to English, and infer urgency levels.
+    Gold Layer: Aggregated views for "Resource Gaps" and "Critical Heatmaps."Serving Layer: A Next.js dashboard connected via Databricks SQL API for real-time visualization.
 
-## Learn More
+## 🚀 Key Features
+    🤖 GenAI-Powered ETL: Replaces brittle Regex logic with LLMs to handle schema drift and multilingual code-mixing (Hindi/English).
+    🇮🇳 Code-Mixed Support: Specifically tuned to understand Indian context (e.g., "Jaldi bhejo" = High Urgency) using few-shot prompting techniques.
+    ⚡ High-Performance Pipeline: Optimized Spark jobs with Z-Ordering and Partitioning to handle scaling data loads.
+    🛡️ Quality Gates: Implemented "Mock" fallbacks and rate-limit handling (Exponential Backoff) for API resilience.
+    📊 Live Dashboard: Full-stack integration showing real-time supply vs. demand gaps.
 
-To learn more about Next.js, take a look at the following resources:
+## 🛠️ Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Component            | Technology |
+|---------------------|------------|
+| Cloud & Compute     | Databricks Community Edition (Spark 3.x) |
+| Storage Format      | Delta Lake (Parquet) |
+| AI / LLM            | GPT-OSS-120B (OpenAI) |
+| Orchestration       | Databricks Notebook Workflows |
+| Frontend            | Next.js (React), Recharts, Tailwind CSS |
+| Deployment          | Vercel |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+```mermaid
+graph LR
+    A["Unstructured Chaos<br>(SMS/WhatsApp/Logs)"] -->|Ingestion| B[("Bronze Layer<br>Raw Data Lake")]
+    B -->|"Spark Streaming + GPT-OSS-120B"| C[("Silver Layer<br>Refined Delta Tables")]
+    C -->|"Aggregation Logic"| D[("Gold Layer<br>Business Aggregates")]
+    D -->|"API via Next.js"| E["Real-Time Dashboard<br>(Vercel)"]
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
